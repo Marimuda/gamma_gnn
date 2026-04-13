@@ -1,0 +1,36 @@
+{
+  "experiment": "jacobian_deep_dive",
+  "dataset": "PROTEINS",
+  "date": "2026-04-10",
+  "description": "Deep analysis of the Jacobian spatial operator of trained GCN and GAT message-passing layers. Addresses Gap 1: what is the effective operator in a real GNN?",
+  "findings": {
+    "Q1_jacobian_is_negative_laplacian": {
+      "summary": "The Jacobian spatial operator J satisfies J ≈ -1.2·L (off-diagonal), confirming the GCN operates as a smoothing operator structurally proportional to the negative Laplacian.",
+      "linear_fit_slopes": [-1.207, -1.188, -1.198, -1.161, -1.214],
+      "linear_fit_intercepts": [0.0, 0.0, 0.0, 0.0, 0.0],
+      "implication": "The thesis's spectral analysis of L applies to GCN's effective operator up to a sign flip and scaling. The node-to-node influence is Laplacian-determined."
+    },
+    "Q2_layers_structurally_identical": {
+      "summary": "All MP layers (0-3) produce nearly identical Jacobian structure: correlation -0.990, symmetry defect 0, spectral radius ~5.7.",
+      "layer_spectral_radii": [5.684, 5.839, 5.883, 5.805],
+      "layer_correlations": [-0.990, -0.990, -0.990, -0.990],
+      "implication": "GCN's spatial operator is depth-invariant. Deeper layers don't change the effective operator's character — only channel mixing changes."
+    },
+    "Q3_training_doesnt_change_structure": {
+      "summary": "Untrained and trained GCN have identical Jacobian structure. Training affects channel weights W, not the spatial influence pattern.",
+      "untrained_correlation": -0.992,
+      "trained_correlation": -0.992,
+      "untrained_spectral_radius": 5.688,
+      "trained_spectral_radius": 5.684,
+      "implication": "For GCN, the effective operator is architecturally determined, not learned. The thesis's gamma computed from the graph Laplacian is the right quantity — it captures the fixed spatial structure that training doesn't change."
+    },
+    "Q4_gat_breaks_symmetry": {
+      "summary": "GAT has symmetry defect 0.104 (vs GCN's 0.000). Attention creates asymmetric node-to-node influence, validating the thesis's Chapter 9 motivation.",
+      "gcn_symmetry_defect": 0.0000,
+      "gat_symmetry_defect": 0.1035,
+      "gcn_laplacian_correlation": -0.992,
+      "gat_laplacian_correlation": -0.984,
+      "implication": "GAT's effective operator is non-self-adjoint. The thesis's Chapter 9 (gamma-kappa stability theorem) is the relevant framework. The skew-symmetric perturbation kappa ≈ 0.10 is moderate — within the perturbative regime."
+    }
+  }
+}

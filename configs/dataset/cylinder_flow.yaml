@@ -1,0 +1,4 @@
+name: cylinder_flow
+root: data/cylinder_flow/
+train_ratio: 0.8
+val_ratio: 0.1

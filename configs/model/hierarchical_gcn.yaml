@@ -1,0 +1,5 @@
+name: hierarchical_gcn
+hidden_channels: 64
+num_mp_layers: 3  # message-passing layers per pooling level
+num_pool_levels: 2
+dropout: 0.0

@@ -1,0 +1,5 @@
+name: synthetic
+root: data/
+grid_sizes: [16, 32, 64]
+train_ratio: 0.8
+val_ratio: 0.1

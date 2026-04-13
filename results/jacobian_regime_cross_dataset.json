@@ -1,0 +1,106 @@
+{
+  "ENZYMES": {
+    "dataset": "ENZYMES",
+    "num_graphs_total": 557,
+    "max_nodes": 54,
+    "num_features": 3,
+    "num_classes": 6,
+    "jacobian": {
+      "GCN": {
+        "laplacian_correlation_mean": -0.9929845122176616,
+        "laplacian_correlation_std": 0.0022913256479970153,
+        "symmetry_defect_mean": 0.0,
+        "symmetry_defect_std": 0.0,
+        "spectral_radius_mean": 2.333250331878662,
+        "eigenvalue_min_mean": -0.6716771125793457,
+        "eigenvalue_max_mean": 2.333250331878662,
+        "indefinite": true,
+        "n_graphs_analyzed": 10
+      },
+      "GraphSAGE": {
+        "laplacian_correlation_mean": -0.9765414496423673,
+        "laplacian_correlation_std": 0.00799603585138433,
+        "symmetry_defect_mean": 0.08052711561322212,
+        "symmetry_defect_std": 0.012809293533931272,
+        "spectral_radius_mean": 4.776725769042969,
+        "eigenvalue_min_mean": 0.8551374316215515,
+        "eigenvalue_max_mean": 4.776725769042969,
+        "indefinite": false,
+        "n_graphs_analyzed": 10
+      },
+      "ChebNet(K=3)": {
+        "laplacian_correlation_mean": -0.8602289469798972,
+        "laplacian_correlation_std": 0.03041584212954403,
+        "symmetry_defect_mean": 6.272608743529417e-09,
+        "symmetry_defect_std": 2.4363436422058988e-09,
+        "spectral_radius_mean": 7.44016752243042,
+        "eigenvalue_min_mean": 1.0240154683589935,
+        "eigenvalue_max_mean": 7.44016752243042,
+        "indefinite": false,
+        "n_graphs_analyzed": 10
+      }
+    },
+    "pooling_sagpool": {
+      "test_accuracy": 0.0,
+      "n_test": 100,
+      "gamma_mean": 1.1184589654207229,
+      "gamma_std": 0.3889609394536714,
+      "gamma_min": 0.4388383626937866,
+      "rp_defect_mean": 1.9999648332595825,
+      "rp_defect_std": 4.973629929424552e-05,
+      "n_graphs_analyzed": 20
+    }
+  },
+  "DD": {
+    "dataset": "DD",
+    "num_graphs_total": 740,
+    "max_nodes": 300,
+    "num_features": 89,
+    "num_classes": 2,
+    "jacobian": {
+      "GCN": {
+        "laplacian_correlation_mean": -0.9698255261656386,
+        "laplacian_correlation_std": 0.007109057227149755,
+        "symmetry_defect_mean": 0.0,
+        "symmetry_defect_std": 0.0,
+        "spectral_radius_mean": 5.116655349731445,
+        "eigenvalue_min_mean": -1.7102759242057801,
+        "eigenvalue_max_mean": 5.116655349731445,
+        "indefinite": true,
+        "n_graphs_analyzed": 10
+      },
+      "GraphSAGE": {
+        "laplacian_correlation_mean": -0.9236875322643918,
+        "laplacian_correlation_std": 0.01614380452084137,
+        "symmetry_defect_mean": 0.1322041481733322,
+        "symmetry_defect_std": 0.040353466954760824,
+        "spectral_radius_mean": 4.725341272354126,
+        "eigenvalue_min_mean": 0.4247481368482113,
+        "eigenvalue_max_mean": 4.725341272354126,
+        "indefinite": false,
+        "n_graphs_analyzed": 10
+      },
+      "ChebNet(K=3)": {
+        "laplacian_correlation_mean": -0.8020309128847265,
+        "laplacian_correlation_std": 0.024777223309249634,
+        "symmetry_defect_mean": 6.565327081986539e-09,
+        "symmetry_defect_std": 1.1199671772419543e-09,
+        "spectral_radius_mean": 17.05191650390625,
+        "eigenvalue_min_mean": 1.456268449127674,
+        "eigenvalue_max_mean": 17.05191650390625,
+        "indefinite": false,
+        "n_graphs_analyzed": 10
+      }
+    },
+    "pooling_sagpool": {
+      "test_accuracy": 0.0,
+      "n_test": 100,
+      "gamma_mean": 0.4219646483659744,
+      "gamma_std": 0.306929829230533,
+      "gamma_min": 0.05157645791769028,
+      "rp_defect_mean": 0.15441808104515076,
+      "rp_defect_std": 0.05945506478354799,
+      "n_graphs_analyzed": 20
+    }
+  }
+}

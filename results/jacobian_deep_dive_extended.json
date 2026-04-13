@@ -1,0 +1,46 @@
+{
+  "experiment": "jacobian_deep_dive_extended",
+  "dataset": "PROTEINS",
+  "date": "2026-04-10",
+  "description": "Extended Jacobian analysis: indefiniteness mechanism, eigenvector alignment, cross-architecture comparison (GCN, GraphSAGE, ChebNet).",
+  "part1_indefiniteness": {
+    "explanation": "J ≈ c*(I - L_norm), so eig(J|ker(R)) ≈ c*(1 - eig(L|ker(R))). Since most eigenvalues of L|ker(R) are >1 (eliminated modes have high Laplacian eigenvalues by construction), J|ker(R) has negative eigenvalues. The indefiniteness is a direct consequence of the adjacency-vs-Laplacian sign convention.",
+    "example_graph_n45": {
+      "L_ker_R_eigenvalues_gt_1": "21/22",
+      "J_ker_R_range": [-0.500, 2.244],
+      "L_ker_R_range": [0.162, 7.069]
+    },
+    "key_insight": "GCN eliminates high-frequency modes via DAMPING (eigenvalues near 0 in J), not via GROWTH (positive eigenvalues in L). The dynamics are fundamentally different: L pushes eliminated modes away, J squashes them toward zero."
+  },
+  "part2_eigenvector_alignment": {
+    "summary": "J and L share approximately 50-70% of their eigenbasis (overlap > 0.7), but NOT perfectly. The alignment is partial — enough for the thesis's spectral framework to be relevant, but not so perfect that J is just a rescaled L.",
+    "mean_max_overlap": [0.734, 0.819, 0.780, 0.760, 0.795],
+    "fraction_overlap_gt_0.9": ["14/45", "17/39", "10/25", "10/35", "5/28"],
+    "fraction_overlap_gt_0.7": ["23/45", "27/39", "15/25", "20/35", "22/28"],
+    "key_insight": "The Laplacian eigenbasis is an approximate but imperfect basis for the GCN's effective operator. The thesis's spectral decomposition transfers qualitatively but not exactly."
+  },
+  "part3_cross_architecture": {
+    "GCN": {
+      "laplacian_correlation": -0.989,
+      "symmetry_defect": 0.0,
+      "eigenvalue_range": [-0.789, 2.047],
+      "indefinite": true,
+      "character": "Almost exactly -a*L. Symmetric. Indefinite on ker(R)."
+    },
+    "GraphSAGE": {
+      "laplacian_correlation": -0.956,
+      "symmetry_defect": 0.126,
+      "eigenvalue_range": [0.386, 4.816],
+      "indefinite": false,
+      "character": "Laplacian-like but non-symmetric (mean aggregation without normalization). Positive definite — more like a true diffusion operator."
+    },
+    "ChebNet_K3": {
+      "laplacian_correlation": -0.753,
+      "symmetry_defect": 0.0,
+      "eigenvalue_range": [1.019, 7.856],
+      "indefinite": false,
+      "character": "Less Laplacian-like (K=3 polynomial creates richer spectral structure). Symmetric. Positive definite — the polynomial filter creates a genuinely different operator."
+    },
+    "key_insight": "The three architectures represent three regimes: (1) GCN is a negative-Laplacian smoother (indefinite), (2) GraphSAGE is a non-self-adjoint diffuser (positive but asymmetric), (3) ChebNet is a symmetric higher-order operator (positive, less Laplacian-correlated). The thesis's Chapter 9 non-self-adjoint theory applies to SAGE, the polynomial impossibility (Chapter 5) applies to ChebNet, and the basic framework (Chapters 3-6) applies most directly to GCN."
+  }
+}

@@ -1,0 +1,6 @@
+name: hierarchical_gat
+hidden_channels: 64
+num_mp_layers: 3
+num_pool_levels: 2
+num_heads: 4
+dropout: 0.0

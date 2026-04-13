@@ -1,0 +1,2 @@
+name: diffpool
+ratio: 0.25  # fraction of nodes to keep

@@ -1,0 +1,193 @@
+{
+  "per_graph": [
+    {
+      "graph_idx": 0,
+      "n_nodes": 11,
+      "jac_spectral_radius": 5.684229850769043,
+      "jac_symmetry_defect": 0.0,
+      "jac_laplacian_correlation": -0.9947444670514553,
+      "jac_eigenvalue_min": -1.3894588947296143,
+      "jac_eigenvalue_max": 5.684229850769043,
+      "gamma_from_laplacian": 2.000000476837158,
+      "gamma_from_jacobian": 4.76837158203125e-07,
+      "n_coarse": 6
+    },
+    {
+      "graph_idx": 1,
+      "n_nodes": 14,
+      "jac_spectral_radius": 5.684229850769043,
+      "jac_symmetry_defect": 0.0,
+      "jac_laplacian_correlation": -0.9909477147462619,
+      "jac_eigenvalue_min": -1.469363808631897,
+      "jac_eigenvalue_max": 5.684229850769043,
+      "gamma_from_laplacian": 1.087770700454712,
+      "gamma_from_jacobian": -0.8740862607955933,
+      "n_coarse": 7
+    },
+    {
+      "graph_idx": 2,
+      "n_nodes": 15,
+      "jac_spectral_radius": 5.684230327606201,
+      "jac_symmetry_defect": 0.0,
+      "jac_laplacian_correlation": -0.9904081327273926,
+      "jac_eigenvalue_min": -1.2956863641738892,
+      "jac_eigenvalue_max": 5.684230327606201,
+      "gamma_from_laplacian": 1.0,
+      "gamma_from_jacobian": -3.5762786865234375e-07,
+      "n_coarse": 8
+    },
+    {
+      "graph_idx": 3,
+      "n_nodes": 10,
+      "jac_spectral_radius": 5.684229850769043,
+      "jac_symmetry_defect": 0.0,
+      "jac_laplacian_correlation": -0.993790826157236,
+      "jac_eigenvalue_min": -1.1696616411209106,
+      "jac_eigenvalue_max": 5.684229850769043,
+      "gamma_from_laplacian": 2.000000476837158,
+      "gamma_from_jacobian": 4.76837158203125e-07,
+      "n_coarse": 5
+    },
+    {
+      "graph_idx": 4,
+      "n_nodes": 56,
+      "jac_spectral_radius": 5.684229850769043,
+      "jac_symmetry_defect": 0.0,
+      "jac_laplacian_correlation": -0.9864247117101994,
+      "jac_eigenvalue_min": -2.768268585205078,
+      "jac_eigenvalue_max": 5.684229850769043,
+      "gamma_from_laplacian": 0.9325524568557739,
+      "gamma_from_jacobian": -1.7594413757324219,
+      "n_coarse": 28
+    },
+    {
+      "graph_idx": 5,
+      "n_nodes": 32,
+      "jac_spectral_radius": 5.684229850769043,
+      "jac_symmetry_defect": 0.0,
+      "jac_laplacian_correlation": -0.9961317477553284,
+      "jac_eigenvalue_min": -2.801057815551758,
+      "jac_eigenvalue_max": 5.684229850769043,
+      "gamma_from_laplacian": 0.4030461311340332,
+      "gamma_from_jacobian": -2.2937145233154297,
+      "n_coarse": 16
+    },
+    {
+      "graph_idx": 6,
+      "n_nodes": 11,
+      "jac_spectral_radius": 5.684229850769043,
+      "jac_symmetry_defect": 0.0,
+      "jac_laplacian_correlation": -0.9947444670514553,
+      "jac_eigenvalue_min": -1.3894588947296143,
+      "jac_eigenvalue_max": 5.684229850769043,
+      "gamma_from_laplacian": 2.000000476837158,
+      "gamma_from_jacobian": 4.76837158203125e-07,
+      "n_coarse": 6
+    },
+    {
+      "graph_idx": 7,
+      "n_nodes": 12,
+      "jac_spectral_radius": 5.684229850769043,
+      "jac_symmetry_defect": 0.0,
+      "jac_laplacian_correlation": -0.9739241508151251,
+      "jac_eigenvalue_min": -2.485356092453003,
+      "jac_eigenvalue_max": 5.684229850769043,
+      "gamma_from_laplacian": 1.0000003576278687,
+      "gamma_from_jacobian": -0.6747307777404785,
+      "n_coarse": 6
+    },
+    {
+      "graph_idx": 8,
+      "n_nodes": 24,
+      "jac_spectral_radius": 5.684230327606201,
+      "jac_symmetry_defect": 0.0,
+      "jac_laplacian_correlation": -0.99054174010219,
+      "jac_eigenvalue_min": -1.4786585569381714,
+      "jac_eigenvalue_max": 5.684230327606201,
+      "gamma_from_laplacian": 0.7856804132461548,
+      "gamma_from_jacobian": -0.9593982696533203,
+      "n_coarse": 12
+    },
+    {
+      "graph_idx": 9,
+      "n_nodes": 12,
+      "jac_spectral_radius": 5.684229850769043,
+      "jac_symmetry_defect": 0.0,
+      "jac_laplacian_correlation": -0.9745597919415627,
+      "jac_eigenvalue_min": -1.9689536094665527,
+      "jac_eigenvalue_max": 5.684229850769043,
+      "gamma_from_laplacian": 0.585785984992981,
+      "gamma_from_jacobian": -0.7429928183555603,
+      "n_coarse": 6
+    },
+    {
+      "graph_idx": 10,
+      "n_nodes": 24,
+      "jac_spectral_radius": 5.684229850769043,
+      "jac_symmetry_defect": 0.0,
+      "jac_laplacian_correlation": -0.9944411404999315,
+      "jac_eigenvalue_min": -1.5663708448410034,
+      "jac_eigenvalue_max": 5.684229850769043,
+      "gamma_from_laplacian": 1.0759508609771729,
+      "gamma_from_jacobian": -1.1223496198654175,
+      "n_coarse": 12
+    },
+    {
+      "graph_idx": 11,
+      "n_nodes": 34,
+      "jac_spectral_radius": 5.684229850769043,
+      "jac_symmetry_defect": 0.0,
+      "jac_laplacian_correlation": -0.9878790051193477,
+      "jac_eigenvalue_min": -2.770134449005127,
+      "jac_eigenvalue_max": 5.684229850769043,
+      "gamma_from_laplacian": 0.9999998211860657,
+      "gamma_from_jacobian": -1.4210577011108398,
+      "n_coarse": 17
+    },
+    {
+      "graph_idx": 12,
+      "n_nodes": 22,
+      "jac_spectral_radius": 5.684229850769043,
+      "jac_symmetry_defect": 0.0,
+      "jac_laplacian_correlation": -0.9909845630196614,
+      "jac_eigenvalue_min": -2.020444631576538,
+      "jac_eigenvalue_max": 5.684229850769043,
+      "gamma_from_laplacian": 0.17699337005615234,
+      "gamma_from_jacobian": -1.4456573724746704,
+      "n_coarse": 11
+    },
+    {
+      "graph_idx": 13,
+      "n_nodes": 21,
+      "jac_spectral_radius": 5.684229850769043,
+      "jac_symmetry_defect": 0.0,
+      "jac_laplacian_correlation": -0.9930509108301929,
+      "jac_eigenvalue_min": -1.6586698293685913,
+      "jac_eigenvalue_max": 5.684229850769043,
+      "gamma_from_laplacian": 0.6972247362136841,
+      "gamma_from_jacobian": 0.0,
+      "n_coarse": 11
+    },
+    {
+      "graph_idx": 14,
+      "n_nodes": 34,
+      "jac_spectral_radius": 5.684229850769043,
+      "jac_symmetry_defect": 0.0,
+      "jac_laplacian_correlation": -0.9948889096076159,
+      "jac_eigenvalue_min": -1.606174349784851,
+      "jac_eigenvalue_max": 5.684229850769043,
+      "gamma_from_laplacian": 0.7639319896697998,
+      "gamma_from_jacobian": -0.6917648911476135,
+      "n_coarse": 17
+    }
+  ],
+  "summary": {
+    "jac_laplacian_corr_mean": -0.9898308186089971,
+    "jac_laplacian_corr_std": 0.006663004108841364,
+    "symmetry_defect_mean": 0.0,
+    "gamma_laplacian_mean": 1.033929216861725,
+    "gamma_jacobian_mean": -0.799012835820516,
+    "gamma_L_vs_J_correlation": 0.6342301742588711,
+    "n_graphs": 15
+  }
+}

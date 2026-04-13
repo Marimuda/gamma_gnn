@@ -1,0 +1,20 @@
+# Downloaded datasets (re-downloaded on first run)
+data/
+
+# Hydra outputs
+outputs/
+multirun/
+
+# Experiment artifacts
+*.pt
+wandb/
+
+# Python
+__pycache__/
+*.pyc
+*.egg-info/
+dist/
+build/
+.ruff_cache/
+.pytest_cache/
+.hypothesis/

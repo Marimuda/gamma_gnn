@@ -1,0 +1,9 @@
+name: constrained_vs_free
+mode: train
+
+training:
+  epochs: 300
+  lr: 0.001
+  weight_decay: 1.0e-4
+  batch_size: 64
+  patience: 30

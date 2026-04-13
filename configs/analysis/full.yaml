@@ -1,0 +1,7 @@
+compute_gamma: true
+compute_rp_defect: true
+compute_spectral: true
+compute_jacobian: false
+compute_commutator: true
+track_gamma_every: 5  # every N epochs during training; 0 to disable
+n_analysis_graphs: 50  # number of graphs to analyze post-training

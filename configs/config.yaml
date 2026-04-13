@@ -1,0 +1,18 @@
+defaults:
+  - experiment: pooling_comparison
+  - model: hierarchical_gcn
+  - pooling: diffpool
+  - dataset: proteins
+  - analysis: full
+  - logging: wandb
+  - _self_
+
+seed: 42
+device: auto  # "auto" selects CUDA if available, else CPU
+
+hydra:
+  run:
+    dir: outputs/${experiment.name}/${now:%Y-%m-%d_%H-%M-%S}
+  sweep:
+    dir: outputs/sweeps/${experiment.name}
+    subdir: ${hydra.job.num}

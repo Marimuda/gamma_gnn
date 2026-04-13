@@ -1,0 +1,4 @@
+backend: wandb
+project: gamma-gnn
+entity: null  # set to your wandb team/user if needed
+tags: []

@@ -1,0 +1,5 @@
+name: meshgraphnet
+latent_channels: 128
+num_mp_steps: 15
+num_pool_levels: 2
+dropout: 0.0

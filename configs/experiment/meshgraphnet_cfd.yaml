@@ -1,0 +1,9 @@
+name: meshgraphnet_cfd
+mode: train
+
+training:
+  epochs: 500
+  lr: 0.001
+  weight_decay: 1.0e-5
+  batch_size: 16
+  patience: 50

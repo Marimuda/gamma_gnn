@@ -1,0 +1,7 @@
+compute_gamma: false
+compute_rp_defect: false
+compute_spectral: true
+compute_jacobian: false
+compute_commutator: true
+track_gamma_every: 0
+n_analysis_graphs: 50
