@@ -1,0 +1,20 @@
+# Pinned dependency versions for exact reproducibility.
+# Generated from the development environment (Python 3.11.6, CUDA 12.1).
+#
+# Install: pip install -r requirements-lock.txt
+# Note: torch and torch-geometric may need platform-specific install commands.
+# See https://pytorch.org/get-started/ and https://pyg.org/install/
+
+torch==2.1.0
+torch-geometric==2.4.0
+torch-scatter==2.1.2
+torch-sparse==0.6.18
+hydra-core==1.3.2
+omegaconf==2.3.0
+numpy==1.26.4
+scipy==1.17.1
+matplotlib==3.8.0
+wandb==0.15.3
+pytest==7.4.2
+pytest-cov==4.1.0
+ruff==0.1.6

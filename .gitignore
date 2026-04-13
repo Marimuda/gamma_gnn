@@ -8,6 +8,10 @@ multirun/
 # Experiment artifacts
 *.pt
 wandb/
+figures/
+
+# Checkpoint directories from scripts
+results/checkpoints_*/
 
 # Python
 __pycache__/
