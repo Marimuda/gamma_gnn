@@ -38,3 +38,17 @@ select = ["E", "F", "I", "W"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+markers = [
+    "slow: marks tests as slow (run with pytest -m slow)",
+]
+addopts = "-m 'not slow'"
+
+[tool.coverage.run]
+source = ["gamma_gnn"]
+
+[tool.coverage.report]
+exclude_lines = [
+    "pragma: no cover",
+    "if __name__",
+    "raise NotImplementedError",
+]
