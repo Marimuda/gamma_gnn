@@ -110,6 +110,60 @@ class TestJacobianComputation:
                         ), f"Jacobian says no influence [{i},{j}] but FD sees {fd_influence}"
 
 
+class TestSpatialOperatorVectorization:
+    """Verify the vectorized block-norm extraction is correct."""
+
+    def test_reshape_matches_loop(self):
+        """Vectorized reshape+norm should match explicit loop over blocks."""
+        x, edge_index = _make_small_graph()
+        layer = GCNConv(4, 8)
+
+        result = compute_jacobian(layer, x, edge_index)
+        n = 6
+        f_in, f_out = 4, 8
+
+        # Recompute via explicit loop for reference
+        with torch.enable_grad():
+            x_input = x.detach().clone().requires_grad_(True)
+
+            def mp_fn(x_flat):
+                return layer(x_flat.reshape(n, f_in), edge_index).reshape(-1)
+
+            full_J = torch.autograd.functional.jacobian(mp_fn, x_input.reshape(-1))
+
+        spatial_loop = np.zeros((n, n))
+        for i in range(n):
+            for j in range(n):
+                block = full_J[i * f_out : (i + 1) * f_out, j * f_in : (j + 1) * f_in]
+                spatial_loop[i, j] = block.norm().item()
+
+        np.testing.assert_allclose(
+            result.spatial_operator, spatial_loop, rtol=1e-5,
+            err_msg="Vectorized spatial operator doesn't match loop-based computation",
+        )
+
+    def test_diagonal_is_self_influence(self):
+        """Diagonal entries should be the self-influence (node i on itself)."""
+        x, edge_index = _make_small_graph()
+        layer = GCNConv(4, 8)
+        result = compute_jacobian(layer, x, edge_index)
+
+        # Every node should have nonzero self-influence (GCN includes self-loops)
+        for i in range(6):
+            assert result.spatial_operator[i, i] > 0
+
+    def test_symmetry_for_undirected_graph(self):
+        """Spatial operator should be symmetric for GCN on undirected graph."""
+        x, edge_index = _make_small_graph()
+        layer = GCNConv(4, 8)
+        result = compute_jacobian(layer, x, edge_index)
+
+        np.testing.assert_allclose(
+            result.spatial_operator, result.spatial_operator.T, atol=1e-6,
+            err_msg="Spatial operator should be symmetric for GCN on undirected graph",
+        )
+
+
 class TestJacobianBatch:
     """Test batch Jacobian computation."""
 
