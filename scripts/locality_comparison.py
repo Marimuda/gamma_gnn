@@ -61,8 +61,8 @@ def main():
             "epochs": args.epochs,
             "patience": args.patience,
             "seed": args.seed,
-            "max_nodes": info["max_nodes"],
-            "num_graphs": info["num_graphs"],
+            "max_nodes": info.max_nodes,
+            "num_graphs": info.num_graphs,
         },
         "results": {},
     }

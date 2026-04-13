@@ -120,7 +120,9 @@ class LocalityConstrainedPoolLayer(nn.Module):
         else:
             locality_mask = self._build_locality_mask(adj, mask)
             # Keep cache bounded
-            if len(self._mask_cache) > 128:
+            from gamma_gnn.config import MASK_CACHE_MAX_SIZE
+
+            if len(self._mask_cache) > MASK_CACHE_MAX_SIZE:
                 self._mask_cache.clear()
             self._mask_cache[cache_key] = locality_mask
 

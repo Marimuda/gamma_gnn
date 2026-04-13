@@ -20,8 +20,9 @@ from dataclasses import dataclass, field
 import numpy as np
 import scipy.linalg as la
 import scipy.sparse as sp
-import torch
 from torch import Tensor
+
+from gamma_gnn.types import to_dense_numpy
 
 
 @dataclass
@@ -69,8 +70,8 @@ def compute_rp_defect(
     Returns:
         RPDefectResult with norms, eigenvalue decomposition, and rank info.
     """
-    R_np = _to_dense(R)
-    P_np = _to_dense(P)
+    R_np = to_dense_numpy(R)
+    P_np = to_dense_numpy(P)
 
     n_coarse, n_fine = R_np.shape
 
@@ -123,8 +124,8 @@ def compute_pr_defect(
     Returns:
         ||PR - Pi|| in operator norm.
     """
-    P_np = _to_dense(P)
-    R_np = _to_dense(R)
+    P_np = to_dense_numpy(P)
+    R_np = to_dense_numpy(R)
 
     PR = P_np @ R_np
 
@@ -133,12 +134,3 @@ def compute_pr_defect(
     Pi = Q @ Q.T
 
     return float(la.norm(PR - Pi, ord=2))
-
-
-def _to_dense(x: Tensor | np.ndarray | sp.spmatrix) -> np.ndarray:
-    """Convert to dense numpy array."""
-    if isinstance(x, torch.Tensor):
-        return x.detach().cpu().numpy()
-    if sp.issparse(x):
-        return x.toarray()
-    return np.asarray(x)

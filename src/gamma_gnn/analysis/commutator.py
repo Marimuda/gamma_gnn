@@ -25,8 +25,9 @@ from dataclasses import dataclass, field
 import numpy as np
 import scipy.linalg as la
 import scipy.sparse as sp
-import torch
 from torch import Tensor
+
+from gamma_gnn.types import to_dense_numpy
 
 
 @dataclass
@@ -69,9 +70,9 @@ def compute_commutator(
     Returns:
         CommutatorResult with norms, decomposition, and spectrum.
     """
-    L_np = _to_dense(L)
-    P_np = _to_dense(P)
-    R_np = _to_dense(R)
+    L_np = to_dense_numpy(L)
+    P_np = to_dense_numpy(P)
+    R_np = to_dense_numpy(R)
 
     n = L_np.shape[0]
     PR = P_np @ R_np
@@ -150,9 +151,9 @@ def cross_level_commutator_analysis(
 
     for lev in range(n_levels):
         if lev < len(Ps) and lev < len(Rs):
-            L_lev = _to_dense(Ls[lev])
-            P_lev = _to_dense(Ps[lev])
-            R_lev = _to_dense(Rs[lev])
+            L_lev = to_dense_numpy(Ls[lev])
+            P_lev = to_dense_numpy(Ps[lev])
+            R_lev = to_dense_numpy(Rs[lev])
 
             PR_lev = P_lev @ R_lev
             comm_same = L_lev @ PR_lev - PR_lev @ L_lev
@@ -162,9 +163,9 @@ def cross_level_commutator_analysis(
     for lev in range(n_levels):
         for m in range(len(Ps)):
             if lev != m:
-                L_lev = _to_dense(Ls[lev])
-                P_m = _to_dense(Ps[m])
-                R_m = _to_dense(Rs[m])
+                L_lev = to_dense_numpy(Ls[lev])
+                P_m = to_dense_numpy(Ps[m])
+                R_m = to_dense_numpy(Rs[m])
 
                 if L_lev.shape[0] == P_m.shape[0]:
                     PR_m = P_m @ R_m
@@ -180,12 +181,3 @@ def cross_level_commutator_analysis(
         cross_level_norms=cross_norms,
         ratio=ratio,
     )
-
-
-def _to_dense(x: Tensor | np.ndarray | sp.spmatrix) -> np.ndarray:
-    """Convert to dense numpy array."""
-    if isinstance(x, torch.Tensor):
-        return x.detach().cpu().numpy()
-    if sp.issparse(x):
-        return x.toarray()
-    return np.asarray(x)

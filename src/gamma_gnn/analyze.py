@@ -75,9 +75,9 @@ def main(cfg: DictConfig) -> None:
     model = build_model(
         experiment_cfg.model,
         experiment_cfg.pooling,
-        dataset_info["num_features"],
-        dataset_info["num_classes"],
-        dataset_info.get("max_nodes", 150),
+        dataset_info.num_features,
+        dataset_info.num_classes,
+        getattr(dataset_info, "max_nodes", 150),
     ).to(device)
 
     checkpoint_path = cfg.experiment.get("checkpoint")

@@ -17,8 +17,9 @@ from dataclasses import dataclass, field
 import numpy as np
 import scipy.linalg as la
 import scipy.sparse as sp
-import torch
 from torch import Tensor
+
+from gamma_gnn.types import to_dense_numpy
 
 
 @dataclass
@@ -72,10 +73,10 @@ def spectral_analysis(
     Returns:
         SpectralResult with all computed spectral diagnostics.
     """
-    L_f = _to_dense(L_fine)
-    L_c = _to_dense(L_coarse)
-    R_np = _to_dense(R)
-    P_np = _to_dense(P)
+    L_f = to_dense_numpy(L_fine)
+    L_c = to_dense_numpy(L_coarse)
+    R_np = to_dense_numpy(R)
+    P_np = to_dense_numpy(P)
 
     # Eigenvalues of fine operator
     eig_fine = _eigenvalues(L_f)
@@ -137,7 +138,7 @@ def compute_commutator_norm(
     Returns:
         Commutator norm (normalized or raw).
     """
-    return _commutator_norm(_to_dense(L), _to_dense(P), _to_dense(R), normalized)
+    return _commutator_norm(to_dense_numpy(L), to_dense_numpy(P), to_dense_numpy(R), normalized)
 
 
 def compute_symmetry_defect(
@@ -153,7 +154,7 @@ def compute_symmetry_defect(
             symmetry_defect = ||K|| / ||L|| (relative skew-symmetric content)
             skew_norm = ||K|| (absolute skew-symmetric norm)
     """
-    return _symmetry_analysis(_to_dense(L))
+    return _symmetry_analysis(to_dense_numpy(L))
 
 
 def _eigenvalues(M: np.ndarray) -> np.ndarray:
@@ -228,12 +229,3 @@ def _symmetry_analysis(L: np.ndarray) -> tuple[float, float]:
     L_norm = float(la.norm(L, ord=2))
     sym_defect = skew_norm / L_norm if L_norm > 0 else 0.0
     return sym_defect, skew_norm
-
-
-def _to_dense(x: Tensor | np.ndarray | sp.spmatrix) -> np.ndarray:
-    """Convert to dense numpy array."""
-    if isinstance(x, torch.Tensor):
-        return x.detach().cpu().numpy()
-    if sp.issparse(x):
-        return x.toarray()
-    return np.asarray(x)

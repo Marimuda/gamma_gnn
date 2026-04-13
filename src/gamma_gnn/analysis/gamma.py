@@ -30,8 +30,9 @@ import numpy as np
 import scipy.linalg as la
 import scipy.sparse as sp
 import scipy.sparse.linalg as spla
-import torch
 from torch import Tensor
+
+from gamma_gnn.types import to_numpy
 
 
 @dataclass
@@ -88,8 +89,8 @@ def compute_gamma(
     Returns:
         GammaResult with gamma, witness vector, and spectrum of eliminated modes.
     """
-    L_np = _to_numpy(L)
-    R_np = _to_numpy(R)
+    L_np = to_numpy(L)
+    R_np = to_numpy(R)
 
     # Compute orthonormal basis for ker(R)
     ker_R = _kernel_basis(R_np)
@@ -236,10 +237,3 @@ def _gamma_inverse_iteration(
         witness_vector=witness_full,
         spectrum_ker_R=eigenvalues,
     )
-
-
-def _to_numpy(x: Tensor | np.ndarray | sp.spmatrix) -> np.ndarray | sp.spmatrix:
-    """Convert a tensor to numpy, preserving scipy sparse matrices."""
-    if isinstance(x, torch.Tensor):
-        return x.detach().cpu().numpy()
-    return x

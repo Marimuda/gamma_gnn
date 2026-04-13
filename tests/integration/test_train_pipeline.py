@@ -116,8 +116,8 @@ class TestRunAnalysisPipeline:
         cfg = _quick_config()
 
         model = build_model(
-            cfg.model, cfg.pooling, info["num_features"],
-            info["num_classes"], info.get("max_nodes", 150),
+            cfg.model, cfg.pooling, info.num_features,
+            info.num_classes, info.max_nodes,
         )
 
         results = run_analysis_pipeline(
@@ -150,15 +150,15 @@ class TestBuildModel:
         cfg = _quick_config()
 
         model = build_model(
-            cfg.model, cfg.pooling, info["num_features"],
-            info["num_classes"], info.get("max_nodes", 150),
+            cfg.model, cfg.pooling, info.num_features,
+            info.num_classes, info.max_nodes,
         )
 
         with tempfile.NamedTemporaryFile(suffix=".pt") as f:
             torch.save(model.state_dict(), f.name)
             model2 = build_model(
-                cfg.model, cfg.pooling, info["num_features"],
-                info["num_classes"], info.get("max_nodes", 150),
+                cfg.model, cfg.pooling, info.num_features,
+                info.num_classes, info.max_nodes,
             )
             model2.load_state_dict(torch.load(f.name, weights_only=True))
 

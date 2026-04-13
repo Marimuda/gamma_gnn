@@ -20,13 +20,23 @@ import numpy as np
 import torch
 import torch.nn.functional as F
 from omegaconf import DictConfig, OmegaConf
-from torch import Tensor
 from torch_geometric.data import DataLoader
 
 from gamma_gnn.analysis.tracking import GammaTracker
-from gamma_gnn.config import AnalysisConfig, ExperimentConfig, ModelConfig, PoolingConfig
+from gamma_gnn.config import (
+    DEFAULT_MAX_NODES,
+    DEFAULT_TRACKER_GRAPHS,
+    LOG_EVERY_N_EPOCHS,
+    POOL_LOSS_WEIGHT,
+    AnalysisConfig,
+    DatasetInfo,
+    ExperimentConfig,
+    ModelConfig,
+    PoolingConfig,
+)
 from gamma_gnn.data.datasets import load_tu_dataset
 from gamma_gnn.models.hierarchical_gnn import HierarchicalGNN
+from gamma_gnn.utils.graph import reindex_edges
 from gamma_gnn.utils.io import save_results
 from gamma_gnn.utils.seed import seed_everything
 
@@ -88,7 +98,7 @@ def train_epoch(
         loss = F.cross_entropy(logits, batch.y)
 
         for pool_loss in model.get_pool_losses():
-            loss = loss + 0.1 * pool_loss
+            loss = loss + POOL_LOSS_WEIGHT * pool_loss
 
         loss.backward()
         optimizer.step()
@@ -161,7 +171,7 @@ def run_analysis(
             mask = batch.batch == i
             data = batch.__class__(
                 x=batch.x[mask],
-                edge_index=_reindex_edges(batch.edge_index, mask),
+                edge_index=reindex_edges(batch.edge_index, mask),
                 y=batch.y[i : i + 1] if batch.y.dim() == 1 else batch.y[i],
             )
             graphs.append(data)
@@ -245,15 +255,6 @@ def run_analysis(
     return results
 
 
-def _reindex_edges(edge_index: Tensor, node_mask: Tensor) -> Tensor:
-    """Reindex edges for a subgraph defined by node_mask."""
-    node_indices = node_mask.nonzero(as_tuple=True)[0]
-    edge_mask = node_mask[edge_index[0]] & node_mask[edge_index[1]]
-    sub_edges = edge_index[:, edge_mask]
-
-    mapping = torch.zeros(node_mask.shape[0], dtype=torch.long, device=edge_index.device)
-    mapping[node_indices] = torch.arange(node_indices.shape[0], device=edge_index.device)
-    return mapping[sub_edges]
 
 
 # ── Training orchestration (testable without Hydra) ──
@@ -276,7 +277,7 @@ def run_training(
     train_loader: DataLoader,
     val_loader: DataLoader,
     test_loader: DataLoader,
-    dataset_info: dict,
+    dataset_info: DatasetInfo,
     device: torch.device | None = None,
     wandb_run=None,
     save_dir: Path | None = None,
@@ -305,8 +306,8 @@ def run_training(
         save_dir = Path(".")
 
     model = build_model(
-        cfg.model, cfg.pooling, dataset_info["num_features"],
-        dataset_info["num_classes"], dataset_info.get("max_nodes", 150),
+        cfg.model, cfg.pooling, dataset_info.num_features,
+        dataset_info.num_classes, getattr(dataset_info, "max_nodes", DEFAULT_MAX_NODES),
     ).to(device)
     n_params = sum(p.numel() for p in model.parameters())
     logger.info(f"Model: {n_params:,} parameters")
@@ -319,7 +320,7 @@ def run_training(
 
     tracker = GammaTracker(
         compute_every=cfg.analysis.track_gamma_every,
-        n_graphs=min(10, dataset_info["num_train"]),
+        n_graphs=min(DEFAULT_TRACKER_GRAPHS, dataset_info.num_train),
         wandb_run=wandb_run,
     )
 
@@ -338,7 +339,7 @@ def run_training(
                 step=epoch,
             )
 
-        if epoch % 10 == 0:
+        if epoch % LOG_EVERY_N_EPOCHS == 0:
             logger.info(
                 f"Epoch {epoch}: train_loss={train_loss:.4f}, "
                 f"val_loss={val_loss:.4f}, val_acc={val_acc:.4f}"

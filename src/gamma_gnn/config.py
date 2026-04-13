@@ -8,6 +8,14 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
+# Magic constants with names
+POOL_LOSS_WEIGHT = 0.1  # Weight for DiffPool/MinCutPool auxiliary losses
+MIN_MAX_NODES = 10  # Floor for max_nodes after percentile filtering
+DEFAULT_MAX_NODES = 150  # Fallback when dataset doesn't report max_nodes
+MASK_CACHE_MAX_SIZE = 128  # Max entries in locality mask cache
+DEFAULT_TRACKER_GRAPHS = 10  # Graphs to analyze per tracking epoch
+LOG_EVERY_N_EPOCHS = 10  # Print training metrics every N epochs
+
 
 @dataclass
 class TrainingConfig:
@@ -63,6 +71,22 @@ class DatasetConfig:
     train_ratio: float = 0.8
     val_ratio: float = 0.1
     max_nodes_percentile: float = 95.0
+
+
+@dataclass
+class DatasetInfo:
+    """Metadata returned by dataset loading. Replaces untyped dict."""
+
+    name: str
+    num_graphs: int
+    num_features: int
+    num_classes: int
+    num_train: int
+    num_val: int
+    num_test: int
+    max_nodes: int
+    mean_nodes: float = 0.0
+    num_dropped: int = 0
 
 
 @dataclass
