@@ -60,6 +60,7 @@ class DiffPoolLayer(nn.Module):
     """
 
     def __init__(self, in_channels: int, hidden_channels: int, n_clusters: int) -> None:
+        """See class docstring for parameters."""
         super().__init__()
         self.n_clusters = n_clusters
 

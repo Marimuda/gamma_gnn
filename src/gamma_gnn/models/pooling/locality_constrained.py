@@ -81,6 +81,7 @@ class LocalityConstrainedPoolLayer(nn.Module):
         n_clusters: int,
         radius: int = 1,
     ) -> None:
+        """See class docstring for parameters."""
         super().__init__()
         self.n_clusters = n_clusters
         self.radius = radius

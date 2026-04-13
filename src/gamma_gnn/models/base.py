@@ -45,6 +45,7 @@ class HierarchyLevel:
     n_coarse: int = 0
 
     def __post_init__(self) -> None:
+        """Infer n_fine/n_coarse from R shape if not explicitly provided."""
         if self.n_fine == 0:
             self.n_fine = self.R.shape[1]
         if self.n_coarse == 0:

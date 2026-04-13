@@ -279,7 +279,7 @@ def run_training(
     test_loader: DataLoader,
     dataset_info: DatasetInfo,
     device: torch.device | None = None,
-    wandb_run=None,
+    wandb_run: object | None = None,
     save_dir: Path | None = None,
 ) -> TrainingResult:
     """Run the full training pipeline.

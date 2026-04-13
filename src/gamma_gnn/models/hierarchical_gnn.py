@@ -130,6 +130,7 @@ class HierarchicalGNN(AnalyzableGNN):
         dropout: float = 0.0,
         max_nodes: int = 150,
     ) -> None:
+        """See class docstring for parameters."""
         super().__init__()
         self.pooling_type = pooling_type
         self.num_pool_levels = num_pool_levels

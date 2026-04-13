@@ -18,6 +18,7 @@ from pathlib import Path
 import hydra
 import torch
 from omegaconf import DictConfig, OmegaConf
+from torch_geometric.data import DataLoader
 
 from gamma_gnn.config import AnalysisConfig
 from gamma_gnn.data.datasets import load_tu_dataset
@@ -31,7 +32,7 @@ logger = logging.getLogger(__name__)
 
 def run_analysis_pipeline(
     model: HierarchicalGNN,
-    test_loader,
+    test_loader: DataLoader,
     device: torch.device,
     analysis_cfg: AnalysisConfig,
 ) -> dict:

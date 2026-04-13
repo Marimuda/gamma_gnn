@@ -63,6 +63,7 @@ class SAGPoolLayer(nn.Module):
     """
 
     def __init__(self, in_channels: int, ratio: float = 0.5) -> None:
+        """See class docstring for parameters."""
         super().__init__()
         self.pool = PyGSAGPooling(in_channels, ratio=ratio)
 
@@ -125,6 +126,7 @@ class TopKPoolLayer(nn.Module):
     """
 
     def __init__(self, in_channels: int, ratio: float = 0.5) -> None:
+        """See class docstring for parameters."""
         super().__init__()
         self.pool = PyGTopKPooling(in_channels, ratio=ratio)
 

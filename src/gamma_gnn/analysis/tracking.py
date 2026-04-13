@@ -44,6 +44,7 @@ class TrackingHistory:
     entries: list[EpochDiagnostics] = field(default_factory=list)
 
     def to_dict(self) -> dict:
+        """Convert tracking history to a dict for JSON serialization."""
         return {
             "epochs": [e.epoch for e in self.entries],
             "gamma_mean": [e.gamma_mean for e in self.entries],
@@ -70,8 +71,9 @@ class GammaTracker:
         self,
         compute_every: int = 5,
         n_graphs: int = 10,
-        wandb_run=None,
+        wandb_run: object | None = None,
     ) -> None:
+        """Initialize the tracker. See class docstring for args."""
         self.compute_every = compute_every
         self.n_graphs = n_graphs
         self.wandb_run = wandb_run
