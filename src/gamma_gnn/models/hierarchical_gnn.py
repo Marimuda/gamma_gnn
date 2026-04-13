@@ -30,6 +30,59 @@ from gamma_gnn.models.pooling.diffpool import DiffPoolLayer
 from gamma_gnn.models.pooling.locality_constrained import LocalityConstrainedPoolLayer
 from gamma_gnn.models.pooling.mincutpool import MinCutPoolLayer
 from gamma_gnn.models.pooling.sagpool import SAGPoolLayer, TopKPoolLayer
+from gamma_gnn.types import DENSE_POOLING_TYPES
+
+
+def _make_mp_layer(
+    mp_type: str,
+    hidden_channels: int,
+    num_heads: int,
+    is_dense: bool,
+) -> nn.Module:
+    """Create a single message-passing layer."""
+    if is_dense:
+        return DenseSAGEConv(hidden_channels, hidden_channels)
+
+    factories = {
+        "gcn": lambda: GCNConv(hidden_channels, hidden_channels),
+        "gat": lambda: GATConv(
+            hidden_channels,
+            hidden_channels // num_heads,
+            heads=num_heads,
+            concat=True,
+        ),
+    }
+    if mp_type not in factories:
+        raise ValueError(f"Unknown mp_type: {mp_type!r}. Choose from {list(factories)}")
+    if mp_type == "gat" and hidden_channels % num_heads != 0:
+        raise ValueError(
+            f"hidden_channels ({hidden_channels}) must be divisible "
+            f"by num_heads ({num_heads}) for GAT"
+        )
+    return factories[mp_type]()
+
+
+def _make_pool_layer(
+    pooling_type: str,
+    hidden_channels: int,
+    n_clusters: int,
+    pooling_ratio: float,
+) -> nn.Module:
+    """Create a single pooling layer."""
+    factories = {
+        "diffpool": lambda: DiffPoolLayer(hidden_channels, hidden_channels, n_clusters),
+        "mincutpool": lambda: MinCutPoolLayer(hidden_channels, hidden_channels, n_clusters),
+        "sagpool": lambda: SAGPoolLayer(hidden_channels, ratio=pooling_ratio),
+        "topk": lambda: TopKPoolLayer(hidden_channels, ratio=pooling_ratio),
+        "locality_constrained": lambda: LocalityConstrainedPoolLayer(
+            hidden_channels, hidden_channels, n_clusters, radius=1,
+        ),
+    }
+    if pooling_type not in factories:
+        raise ValueError(
+            f"Unknown pooling_type: {pooling_type!r}. Choose from {list(factories)}"
+        )
+    return factories[pooling_type]()
 
 
 class HierarchicalGNN(AnalyzableGNN):
@@ -82,11 +135,7 @@ class HierarchicalGNN(AnalyzableGNN):
         self.num_pool_levels = num_pool_levels
         self.dropout = dropout
         self.max_nodes = max_nodes
-        self._is_dense_pooling = pooling_type in (
-            "diffpool",
-            "mincutpool",
-            "locality_constrained",
-        )
+        self._is_dense_pooling = pooling_type in DENSE_POOLING_TYPES
 
         # Initial embedding
         self.input_proj = nn.Linear(in_channels, hidden_channels)
@@ -97,73 +146,26 @@ class HierarchicalGNN(AnalyzableGNN):
 
         current_nodes = max_nodes
         for level in range(num_pool_levels):
-            # Message-passing block
             mp_layers = nn.ModuleList()
             for _ in range(num_mp_layers):
-                if self._is_dense_pooling:
-                    mp_layers.append(DenseSAGEConv(hidden_channels, hidden_channels))
-                elif mp_type == "gcn":
-                    mp_layers.append(GCNConv(hidden_channels, hidden_channels))
-                elif mp_type == "gat":
-                    if hidden_channels % num_heads != 0:
-                        raise ValueError(
-                            f"hidden_channels ({hidden_channels}) must be divisible "
-                            f"by num_heads ({num_heads}) for GAT"
-                        )
-                    mp_layers.append(
-                        GATConv(
-                            hidden_channels,
-                            hidden_channels // num_heads,
-                            heads=num_heads,
-                            concat=True,
-                        )
-                    )
-                else:
-                    raise ValueError(f"Unknown mp_type: {mp_type!r}")
+                mp_layers.append(
+                    _make_mp_layer(mp_type, hidden_channels, num_heads, self._is_dense_pooling)
+                )
             self.mp_blocks.append(mp_layers)
 
-            # Pooling layer
             n_clusters = max(int(current_nodes * pooling_ratio), 1)
-            if pooling_type == "diffpool":
-                self.pool_layers.append(DiffPoolLayer(hidden_channels, hidden_channels, n_clusters))
-            elif pooling_type == "mincutpool":
-                self.pool_layers.append(
-                    MinCutPoolLayer(hidden_channels, hidden_channels, n_clusters)
-                )
-            elif pooling_type == "sagpool":
-                self.pool_layers.append(SAGPoolLayer(hidden_channels, ratio=pooling_ratio))
-            elif pooling_type == "topk":
-                self.pool_layers.append(TopKPoolLayer(hidden_channels, ratio=pooling_ratio))
-            elif pooling_type == "locality_constrained":
-                self.pool_layers.append(
-                    LocalityConstrainedPoolLayer(
-                        hidden_channels,
-                        hidden_channels,
-                        n_clusters,
-                        radius=1,
-                    )
-                )
-            else:
-                raise ValueError(f"Unknown pooling_type: {pooling_type!r}")
+            self.pool_layers.append(
+                _make_pool_layer(pooling_type, hidden_channels, n_clusters, pooling_ratio)
+            )
 
             current_nodes = n_clusters
 
         # Final message-passing after last pooling
         self.final_mp = nn.ModuleList()
         for _ in range(num_mp_layers):
-            if self._is_dense_pooling:
-                self.final_mp.append(DenseSAGEConv(hidden_channels, hidden_channels))
-            elif mp_type == "gcn":
-                self.final_mp.append(GCNConv(hidden_channels, hidden_channels))
-            elif mp_type == "gat":
-                self.final_mp.append(
-                    GATConv(
-                        hidden_channels,
-                        hidden_channels // num_heads,
-                        heads=num_heads,
-                        concat=True,
-                    )
-                )
+            self.final_mp.append(
+                _make_mp_layer(mp_type, hidden_channels, num_heads, self._is_dense_pooling)
+            )
 
         # Classifier
         self.classifier = nn.Sequential(
