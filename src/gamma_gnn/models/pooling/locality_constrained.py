@@ -31,6 +31,7 @@ from torch import Tensor, nn
 from torch_geometric.nn import DenseSAGEConv, dense_diff_pool
 
 from gamma_gnn.models.base import HierarchyLevel
+from gamma_gnn.models.pooling._common import build_dense_hierarchy
 
 
 @dataclass
@@ -156,7 +157,7 @@ class LocalityConstrainedPoolLayer(nn.Module):
         # Apply DiffPool with the masked logits
         x_pool, adj_pool, link_loss, ent_loss = dense_diff_pool(x, adj, s_logits_masked, mask=mask)
 
-        hierarchy = self._build_hierarchy(S[0], adj[0], adj_pool[0], mask)
+        hierarchy = build_dense_hierarchy(S[0], adj[0], adj_pool[0], mask)
 
         return LocalityPoolOutput(
             x=x_pool,
@@ -322,41 +323,3 @@ class LocalityConstrainedPoolLayer(nn.Module):
         dist = torch.stack([self._bfs_single(adj, i) for i in range(n)])
         return dist
 
-    def _build_hierarchy(
-        self,
-        S: Tensor,
-        adj_fine: Tensor,
-        adj_coarse: Tensor,
-        mask: Tensor | None,
-    ) -> HierarchyLevel:
-        """Construct HierarchyLevel from the masked assignment matrix."""
-        if mask is not None:
-            n_valid = int(mask[0].sum().item())
-            S_valid = S[:n_valid]
-            adj_fine_valid = adj_fine[:n_valid, :n_valid]
-        else:
-            S_valid = S
-            adj_fine_valid = adj_fine
-
-        n_fine = S_valid.shape[0]
-        n_coarse = S_valid.shape[1]
-
-        R = S_valid.T.detach()
-        P = S_valid.detach()
-
-        D_fine = adj_fine_valid.sum(dim=1)
-        L_fine = torch.diag(D_fine) - adj_fine_valid
-
-        adj_c = adj_coarse[:n_coarse, :n_coarse].detach()
-        D_coarse = adj_c.sum(dim=1)
-        L_coarse = torch.diag(D_coarse) - adj_c
-
-        return HierarchyLevel(
-            R=R,
-            P=P,
-            L_fine=L_fine.detach(),
-            L_coarse=L_coarse.detach(),
-            assignment=S_valid.detach(),
-            n_fine=n_fine,
-            n_coarse=n_coarse,
-        )

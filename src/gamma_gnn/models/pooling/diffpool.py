@@ -17,12 +17,12 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-import torch
 import torch.nn.functional as F
 from torch import Tensor, nn
 from torch_geometric.nn import DenseSAGEConv, dense_diff_pool
 
 from gamma_gnn.models.base import HierarchyLevel
+from gamma_gnn.models.pooling._common import build_dense_hierarchy
 
 
 @dataclass
@@ -93,8 +93,7 @@ class DiffPoolLayer(nn.Module):
         # Apply DiffPool
         x_pool, adj_pool, link_loss, ent_loss = dense_diff_pool(x, adj, s_logits, mask=mask)
 
-        # Build HierarchyLevel from first graph in batch for analysis
-        hierarchy = self._build_hierarchy(S[0], adj[0], adj_pool[0], mask)
+        hierarchy = build_dense_hierarchy(S[0], adj[0], adj_pool[0], mask)
 
         return DiffPoolOutput(
             x=x_pool,
@@ -105,48 +104,3 @@ class DiffPoolLayer(nn.Module):
             hierarchy=hierarchy,
         )
 
-    def _build_hierarchy(
-        self,
-        S: Tensor,
-        adj_fine: Tensor,
-        adj_coarse: Tensor,
-        mask: Tensor | None,
-    ) -> HierarchyLevel:
-        """Construct HierarchyLevel from the soft assignment matrix.
-
-        R = S^T (restriction), P = S (prolongation).
-        L_fine and L_coarse are computed as combinatorial Laplacians.
-        """
-        # If mask is provided, restrict S to valid nodes
-        if mask is not None:
-            n_valid = int(mask[0].sum().item())
-            S_valid = S[:n_valid]
-            adj_fine_valid = adj_fine[:n_valid, :n_valid]
-        else:
-            S_valid = S
-            adj_fine_valid = adj_fine
-
-        n_fine = S_valid.shape[0]
-        n_coarse = S_valid.shape[1]
-
-        R = S_valid.T.detach()  # (n_coarse, n_fine)
-        P = S_valid.detach()  # (n_fine, n_coarse)
-
-        # Compute Laplacians
-        D_fine = adj_fine_valid.sum(dim=1)
-        L_fine = torch.diag(D_fine) - adj_fine_valid
-
-        # Coarse adjacency (already S^T A S from DiffPool)
-        adj_c = adj_coarse[:n_coarse, :n_coarse].detach()
-        D_coarse = adj_c.sum(dim=1)
-        L_coarse = torch.diag(D_coarse) - adj_c
-
-        return HierarchyLevel(
-            R=R,
-            P=P,
-            L_fine=L_fine.detach(),
-            L_coarse=L_coarse.detach(),
-            assignment=S_valid.detach(),
-            n_fine=n_fine,
-            n_coarse=n_coarse,
-        )
