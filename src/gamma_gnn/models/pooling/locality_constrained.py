@@ -275,6 +275,9 @@ class LocalityConstrainedPoolLayer(nn.Module):
     def _bfs_distances(self, adj: Tensor, seeds: Tensor) -> Tensor:
         """Compute shortest-path distances from each node to each seed.
 
+        Uses multi-source BFS: all seeds are expanded in parallel via
+        matrix multiplication, avoiding a Python loop over seeds.
+
         Args:
             adj: Binary adjacency, shape (n, n).
             seeds: Seed node indices, shape (k,).
@@ -286,28 +289,16 @@ class LocalityConstrainedPoolLayer(nn.Module):
         k = seeds.shape[0]
         device = adj.device
 
-        distances = torch.full((n, k), fill_value=n + 1, dtype=torch.float32, device=device)
+        dist = torch.full((n, k), fill_value=n + 1, dtype=torch.float32, device=device)
+        dist[seeds, torch.arange(k, device=device)] = 0
 
-        for j in range(k):
-            # BFS from seed j
-            distances[:, j] = self._bfs_single(adj, int(seeds[j].item()))
-
-        return distances
-
-    def _bfs_single(self, adj: Tensor, source: int) -> Tensor:
-        """BFS from a single source node. Returns distance to all nodes."""
-        n = adj.shape[0]
-        device = adj.device
-        dist = torch.full((n,), fill_value=n + 1, dtype=torch.float32, device=device)
-        dist[source] = 0
-
-        # Iterative BFS via matrix powers
-        frontier = torch.zeros(n, device=device)
-        frontier[source] = 1.0
+        # Multi-source BFS: frontier is (n, k), one column per seed
+        frontier = torch.zeros(n, k, device=device)
+        frontier[seeds, torch.arange(k, device=device)] = 1.0
 
         for d in range(1, n):
+            # Expand all frontiers simultaneously: adj @ frontier
             next_frontier = (adj @ frontier > 0).float()
-            # Only update nodes not yet visited
             unvisited = (dist > n).float()
             new_nodes = next_frontier * unvisited
             if new_nodes.sum() == 0:
@@ -318,8 +309,10 @@ class LocalityConstrainedPoolLayer(nn.Module):
         return dist
 
     def _all_pairs_bfs(self, adj: Tensor) -> Tensor:
-        """Compute all-pairs shortest paths via BFS from each node."""
+        """Compute all-pairs shortest paths.
+
+        Uses multi-source BFS with all nodes as sources simultaneously.
+        """
         n = adj.shape[0]
-        dist = torch.stack([self._bfs_single(adj, i) for i in range(n)])
-        return dist
+        return self._bfs_distances(adj, torch.arange(n, device=adj.device))
 

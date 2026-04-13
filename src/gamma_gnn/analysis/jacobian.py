@@ -102,13 +102,10 @@ def compute_jacobian(
     f_out = full_jacobian.shape[0] // n
 
     # Extract spatial operator: node-to-node influence
-    # J has block structure: J[i*f_out:(i+1)*f_out, j*f_in:(j+1)*f_in] is the
-    # (f_out, f_in) block for node i ← node j influence
-    spatial_op = torch.zeros(n, n, device=x.device)
-    for i in range(n):
-        for j in range(n):
-            block = full_jacobian[i * f_out : (i + 1) * f_out, j * f_in : (j + 1) * f_in]
-            spatial_op[i, j] = block.norm()  # Frobenius norm of block
+    # Reshape J from (n*f_out, n*f_in) to (n, f_out, n, f_in), then compute
+    # Frobenius norm of each (f_out, f_in) block to get (n, n) influence matrix
+    blocks = full_jacobian.reshape(n, f_out, n, f_in)
+    spatial_op = blocks.norm(dim=(1, 3))  # Frobenius norm over channel dims
 
     spatial_np = spatial_op.cpu().numpy()
 

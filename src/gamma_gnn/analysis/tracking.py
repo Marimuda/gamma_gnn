@@ -18,6 +18,7 @@ from gamma_gnn.analysis.gamma import compute_gamma
 from gamma_gnn.analysis.rp_defect import compute_rp_defect
 from gamma_gnn.analysis.spectral import compute_commutator_norm
 from gamma_gnn.models.base import AnalyzableGNN
+from gamma_gnn.utils.graph import reindex_edges
 
 logger = logging.getLogger(__name__)
 
@@ -119,16 +120,10 @@ class GammaTracker:
             n_graphs_in_batch = batch.num_graphs if hasattr(batch, "num_graphs") else 1
 
             for gi in range(min(n_graphs_in_batch, self.n_graphs - n_analyzed)):
-                # Extract single graph
                 if hasattr(batch, "batch"):
                     mask = batch.batch == gi
                     x_i = batch.x[mask]
-                    node_idx = mask.nonzero(as_tuple=True)[0]
-                    edge_mask = mask[batch.edge_index[0]] & mask[batch.edge_index[1]]
-                    ei_i = batch.edge_index[:, edge_mask]
-                    mapping = torch.zeros(mask.shape[0], dtype=torch.long, device=device)
-                    mapping[node_idx] = torch.arange(node_idx.shape[0], device=device)
-                    ei_i = mapping[ei_i]
+                    ei_i = reindex_edges(batch.edge_index, mask)
                 else:
                     x_i = batch.x
                     ei_i = batch.edge_index
