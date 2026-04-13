@@ -15,6 +15,7 @@ import numpy as np
 import torch
 import torch.nn.functional as F
 from omegaconf import DictConfig, OmegaConf
+from torch import Tensor
 from torch_geometric.data import DataLoader
 
 from gamma_gnn.analysis.tracking import GammaTracker
@@ -193,7 +194,10 @@ def run_analysis(
             if cfg.analysis.compute_spectral:
                 try:
                     spec = spectral_analysis(
-                        level.L_fine, level.L_coarse, level.R, level.P,
+                        level.L_fine,
+                        level.L_coarse,
+                        level.R,
+                        level.P,
                     )
                     graph_result["symmetry_defect"] = spec.symmetry_defect
                     graph_result["condition_number"] = spec.condition_number
@@ -238,8 +242,8 @@ def _reindex_edges(edge_index: Tensor, node_mask: Tensor) -> Tensor:
     return mapping[sub_edges]
 
 
-def init_wandb(cfg: DictConfig):
-    """Initialize wandb if configured."""
+def init_wandb(cfg: DictConfig) -> object | None:
+    """Initialize wandb if configured. Returns the wandb run or None."""
     if cfg.logging.backend != "wandb":
         return None
 
@@ -311,11 +315,14 @@ def main(cfg: DictConfig) -> float:
 
         # Log metrics
         if wandb_run:
-            wandb_run.log({
-                "train/loss": train_loss,
-                "val/loss": val_loss,
-                "val/accuracy": val_acc,
-            }, step=epoch)
+            wandb_run.log(
+                {
+                    "train/loss": train_loss,
+                    "val/loss": val_loss,
+                    "val/accuracy": val_acc,
+                },
+                step=epoch,
+            )
 
         if epoch % 10 == 0:
             logger.info(
@@ -354,14 +361,17 @@ def main(cfg: DictConfig) -> float:
     if tracker.history.entries:
         save_results(tracker.history.to_dict(), "analysis/gamma_tracking.json")
 
-    save_results({
-        "test_accuracy": test_acc,
-        "test_loss": test_loss,
-        "best_val_accuracy": best_val_acc,
-        "n_params": n_params,
-        "dataset": dataset_info,
-        "config": OmegaConf.to_container(cfg, resolve=True),
-    }, "metrics.json")
+    save_results(
+        {
+            "test_accuracy": test_acc,
+            "test_loss": test_loss,
+            "best_val_accuracy": best_val_acc,
+            "n_params": n_params,
+            "dataset": dataset_info,
+            "config": OmegaConf.to_container(cfg, resolve=True),
+        },
+        "metrics.json",
+    )
 
     if wandb_run:
         wandb_run.log({"test/accuracy": test_acc, "test/loss": test_loss})

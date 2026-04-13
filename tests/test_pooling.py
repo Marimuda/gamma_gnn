@@ -10,8 +10,6 @@ Verifies that:
 import numpy as np
 import pytest
 import torch
-from torch_geometric.data import Batch, Data
-
 from gamma_gnn.analysis.gamma import compute_gamma
 from gamma_gnn.analysis.rp_defect import compute_rp_defect
 from gamma_gnn.models.base import HierarchyLevel
@@ -20,7 +18,7 @@ from gamma_gnn.models.pooling.diffpool import DiffPoolLayer
 from gamma_gnn.models.pooling.locality_constrained import LocalityConstrainedPoolLayer
 from gamma_gnn.models.pooling.mincutpool import MinCutPoolLayer
 from gamma_gnn.models.pooling.sagpool import SAGPoolLayer, TopKPoolLayer
-
+from torch_geometric.data import Batch, Data
 
 # ── Fixtures ──
 

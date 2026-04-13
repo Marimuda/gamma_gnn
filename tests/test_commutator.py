@@ -1,8 +1,6 @@
 """Tests for commutator analysis."""
 
 import numpy as np
-import pytest
-
 from gamma_gnn.analysis.commutator import (
     compute_commutator,
     cross_level_commutator_analysis,

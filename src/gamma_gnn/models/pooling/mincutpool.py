@@ -19,7 +19,7 @@ from dataclasses import dataclass
 import torch
 import torch.nn.functional as F
 from torch import Tensor, nn
-from torch_geometric.nn import DenseSAGEConv, dense_mincut_pool
+from torch_geometric.nn import dense_mincut_pool
 
 from gamma_gnn.models.base import HierarchyLevel
 
@@ -88,9 +88,7 @@ class MinCutPoolLayer(nn.Module):
         S = F.softmax(s_logits, dim=-1)
 
         # Apply MinCutPool
-        x_pool, adj_pool, mincut_loss, ortho_loss = dense_mincut_pool(
-            x, adj, s_logits, mask=mask
-        )
+        x_pool, adj_pool, mincut_loss, ortho_loss = dense_mincut_pool(x, adj, s_logits, mask=mask)
 
         hierarchy = self._build_hierarchy(S[0], adj[0], adj_pool[0], mask)
 

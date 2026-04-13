@@ -2,17 +2,18 @@
 
 import numpy as np
 import torch
-from torch_geometric.nn import GCNConv
-
 from gamma_gnn.analysis.jacobian import compute_jacobian
+from torch_geometric.nn import GCNConv
 
 
 def _make_small_graph():
     """Small 6-node graph for Jacobian tests."""
-    edge_index = torch.tensor([
-        [0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 0],
-        [1, 0, 2, 1, 3, 2, 4, 3, 5, 4, 0, 5],
-    ])
+    edge_index = torch.tensor(
+        [
+            [0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 0],
+            [1, 0, 2, 1, 3, 2, 4, 3, 5, 4, 0, 5],
+        ]
+    )
     x = torch.randn(6, 4)
     return x, edge_index
 
@@ -70,6 +71,7 @@ class TestJacobianComputation:
 
         # Build Laplacian
         from gamma_gnn.models.base import graph_laplacian_from_edge_index
+
         L = graph_laplacian_from_edge_index(edge_index, num_nodes=6)
 
         result = compute_jacobian(layer, x, edge_index, graph_laplacian=L)
@@ -103,9 +105,9 @@ class TestJacobianComputation:
                     # These won't match exactly (FD perturbs all channels at once,
                     # Jacobian measures per-channel). But zero vs nonzero should match.
                     if jac_influence < 1e-6:
-                        assert fd_influence < 1e-2, (
-                            f"Jacobian says no influence [{i},{j}] but FD sees {fd_influence}"
-                        )
+                        assert (
+                            fd_influence < 1e-2
+                        ), f"Jacobian says no influence [{i},{j}] but FD sees {fd_influence}"
 
 
 class TestJacobianBatch:
@@ -116,10 +118,12 @@ class TestJacobianBatch:
 
         x1, ei1 = _make_small_graph()
         x2 = torch.randn(8, 4)
-        ei2 = torch.tensor([
-            [0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 0],
-            [1, 0, 2, 1, 3, 2, 4, 3, 5, 4, 6, 5, 7, 6, 0, 7],
-        ])
+        ei2 = torch.tensor(
+            [
+                [0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 0],
+                [1, 0, 2, 1, 3, 2, 4, 3, 5, 4, 6, 5, 7, 6, 0, 7],
+            ]
+        )
 
         layer = GCNConv(4, 8)
         result = compute_jacobian_spectrum_batch(layer, [x1, x2], [ei1, ei2])

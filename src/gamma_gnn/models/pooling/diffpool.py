@@ -22,7 +22,7 @@ import torch.nn.functional as F
 from torch import Tensor, nn
 from torch_geometric.nn import DenseSAGEConv, dense_diff_pool
 
-from gamma_gnn.models.base import HierarchyLevel, graph_laplacian_from_edge_index
+from gamma_gnn.models.base import HierarchyLevel
 
 
 @dataclass
@@ -91,9 +91,7 @@ class DiffPoolLayer(nn.Module):
         S = F.softmax(s_logits, dim=-1)
 
         # Apply DiffPool
-        x_pool, adj_pool, link_loss, ent_loss = dense_diff_pool(
-            x, adj, s_logits, mask=mask
-        )
+        x_pool, adj_pool, link_loss, ent_loss = dense_diff_pool(x, adj, s_logits, mask=mask)
 
         # Build HierarchyLevel from first graph in batch for analysis
         hierarchy = self._build_hierarchy(S[0], adj[0], adj_pool[0], mask)
@@ -131,8 +129,8 @@ class DiffPoolLayer(nn.Module):
         n_fine = S_valid.shape[0]
         n_coarse = S_valid.shape[1]
 
-        R = S_valid.T.detach()     # (n_coarse, n_fine)
-        P = S_valid.detach()       # (n_fine, n_coarse)
+        R = S_valid.T.detach()  # (n_coarse, n_fine)
+        P = S_valid.detach()  # (n_fine, n_coarse)
 
         # Compute Laplacians
         D_fine = adj_fine_valid.sum(dim=1)
@@ -152,5 +150,3 @@ class DiffPoolLayer(nn.Module):
             n_fine=n_fine,
             n_coarse=n_coarse,
         )
-
-

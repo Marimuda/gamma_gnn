@@ -1,8 +1,6 @@
 """Tests for spectral analysis."""
 
 import numpy as np
-import pytest
-
 from gamma_gnn.analysis.spectral import (
     compute_commutator_norm,
     compute_symmetry_defect,

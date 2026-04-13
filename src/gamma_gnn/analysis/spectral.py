@@ -201,10 +201,7 @@ def _spectral_mapping_error(eig_fine: np.ndarray, eig_coarse: np.ndarray) -> np.
     eig_f_real = eig_fine.real
     eig_c_real = eig_coarse.real
 
-    errors = np.array([
-        float(np.min(np.abs(eig_f_real - ec)))
-        for ec in eig_c_real
-    ])
+    errors = np.array([float(np.min(np.abs(eig_f_real - ec))) for ec in eig_c_real])
     return errors
 
 

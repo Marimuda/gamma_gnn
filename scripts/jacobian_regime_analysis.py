@@ -22,10 +22,6 @@ from pathlib import Path
 import numpy as np
 import torch
 import torch.nn.functional as F
-from torch_geometric.data import DataLoader
-from torch_geometric.datasets import TUDataset
-from torch_geometric.nn import ChebConv, GCNConv, SAGEConv
-
 from gamma_gnn.analysis.gamma import compute_gamma
 from gamma_gnn.analysis.jacobian import compute_jacobian
 from gamma_gnn.analysis.rp_defect import compute_rp_defect
@@ -33,6 +29,9 @@ from gamma_gnn.models.base import graph_laplacian_from_edge_index
 from gamma_gnn.models.hierarchical_gnn import HierarchicalGNN
 from gamma_gnn.utils.io import save_results
 from gamma_gnn.utils.seed import seed_everything
+from torch_geometric.data import DataLoader
+from torch_geometric.datasets import TUDataset
+from torch_geometric.nn import ChebConv, GCNConv, SAGEConv
 
 logging.basicConfig(level=logging.INFO, format="%(message)s")
 logger = logging.getLogger(__name__)
@@ -79,9 +78,7 @@ def run_jacobian_analysis(
 
         for graph in test_graphs:
             g = graph.clone().to(device)
-            L = graph_laplacian_from_edge_index(
-                g.edge_index, g.num_nodes
-            ).to(device)
+            L = graph_laplacian_from_edge_index(g.edge_index, g.num_nodes).to(device)
             try:
                 jac = compute_jacobian(layer, g.x, g.edge_index, graph_laplacian=L)
                 corrs.append(jac.laplacian_correlation)
@@ -107,11 +104,19 @@ def run_jacobian_analysis(
         }
         results[arch_name] = arch_result
 
+        corr = arch_result["laplacian_correlation_mean"]
+        corr_s = arch_result["laplacian_correlation_std"]
+        sym = arch_result["symmetry_defect_mean"]
+        sym_s = arch_result["symmetry_defect_std"]
+        sr = arch_result["spectral_radius_mean"]
+        emin = arch_result["eigenvalue_min_mean"]
+        emax = arch_result["eigenvalue_max_mean"]
+
         logger.info(f"  {arch_name}:")
-        logger.info(f"    Lap corr:   {arch_result['laplacian_correlation_mean']:.3f} ± {arch_result['laplacian_correlation_std']:.3f}")
-        logger.info(f"    Sym defect: {arch_result['symmetry_defect_mean']:.4f} ± {arch_result['symmetry_defect_std']:.4f}")
-        logger.info(f"    Spec rad:   {arch_result['spectral_radius_mean']:.3f}")
-        logger.info(f"    Eig range:  [{arch_result['eigenvalue_min_mean']:.3f}, {arch_result['eigenvalue_max_mean']:.3f}]")
+        logger.info(f"    Lap corr:   {corr:.3f} ± {corr_s:.3f}")
+        logger.info(f"    Sym defect: {sym:.4f} ± {sym_s:.4f}")
+        logger.info(f"    Spec rad:   {sr:.3f}")
+        logger.info(f"    Eig range:  [{emin:.3f}, {emax:.3f}]")
         logger.info(f"    Indefinite: {indefinite}")
 
     return results
@@ -199,9 +204,11 @@ def run_pooling_analysis(
     }
 
     if gammas:
-        logger.info(f"  Gamma: {result['gamma_mean']:.3f} ± {result['gamma_std']:.3f} (min={result['gamma_min']:.3f})")
+        g_m, g_s, g_min = result["gamma_mean"], result["gamma_std"], result["gamma_min"]
+        logger.info(f"  Gamma: {g_m:.3f} ± {g_s:.3f} (min={g_min:.3f})")
     if rp_defects:
-        logger.info(f"  RP defect: {result['rp_defect_mean']:.3f} ± {result['rp_defect_std']:.3f}")
+        rp_m, rp_s = result["rp_defect_mean"], result["rp_defect_std"]
+        logger.info(f"  RP defect: {rp_m:.3f} ± {rp_s:.3f}")
 
     return result
 
@@ -209,15 +216,23 @@ def run_pooling_analysis(
 def main():
     parser = argparse.ArgumentParser(description="Jacobian regime analysis across datasets")
     parser.add_argument(
-        "--datasets", nargs="+", default=["ENZYMES", "DD"],
+        "--datasets",
+        nargs="+",
+        default=["ENZYMES", "DD"],
         help="Datasets to analyze (default: ENZYMES DD)",
     )
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--no-train", action="store_true", help="Skip pooling training/analysis")
     parser.add_argument("--output-dir", type=str, default="results", help="Output directory")
-    parser.add_argument("--max-nodes-cap", type=int, default=300, help="Hard cap on max_nodes for filtering")
-    parser.add_argument("--n-jacobian-graphs", type=int, default=10, help="Graphs for Jacobian analysis")
-    parser.add_argument("--train-epochs", type=int, default=30, help="Training epochs for pooling analysis")
+    parser.add_argument(
+        "--max-nodes-cap", type=int, default=300, help="Hard cap on max_nodes for filtering"
+    )
+    parser.add_argument(
+        "--n-jacobian-graphs", type=int, default=10, help="Graphs for Jacobian analysis"
+    )
+    parser.add_argument(
+        "--train-epochs", type=int, default=30, help="Training epochs for pooling analysis"
+    )
     args = parser.parse_args()
 
     seed_everything(args.seed)
@@ -235,7 +250,8 @@ def main():
         logger.info(f"{'='*70}")
 
         graphs, num_features, num_classes, max_n = load_and_filter(
-            ds_name, max_nodes_cap=args.max_nodes_cap,
+            ds_name,
+            max_nodes_cap=args.max_nodes_cap,
         )
 
         if not graphs:
@@ -243,9 +259,12 @@ def main():
             continue
 
         # Jacobian regime identification
-        logger.info(f"\n--- Jacobian Regime Identification ---")
+        logger.info("\n--- Jacobian Regime Identification ---")
         jacobian_results = run_jacobian_analysis(
-            ds_name, graphs, num_features, device,
+            ds_name,
+            graphs,
+            num_features,
+            device,
             n_graphs=args.n_jacobian_graphs,
             max_graph_size=min(80, max_n),
         )
@@ -263,7 +282,12 @@ def main():
         if not args.no_train:
             logger.info(f"\n--- Pooling Analysis (SAGPool, {args.train_epochs} epochs) ---")
             pooling_results = run_pooling_analysis(
-                ds_name, graphs, num_features, num_classes, max_n, device,
+                ds_name,
+                graphs,
+                num_features,
+                num_classes,
+                max_n,
+                device,
                 train_epochs=args.train_epochs,
             )
             ds_result["pooling_sagpool"] = pooling_results
@@ -274,7 +298,9 @@ def main():
     logger.info(f"\n{'='*70}")
     logger.info("SUMMARY: Jacobian Regime Taxonomy Across Datasets")
     logger.info(f"{'='*70}")
-    logger.info(f"{'Architecture':<15} {'Dataset':<10} {'Lap corr':>10} {'Sym def':>10} {'Indef?':>8}")
+    logger.info(
+        f"{'Architecture':<15} {'Dataset':<10} {'Lap corr':>10} {'Sym def':>10} {'Indef?':>8}"
+    )
     logger.info("-" * 55)
     for ds_name, ds_result in all_results.items():
         for arch_name, arch_result in ds_result["jacobian"].items():
@@ -283,7 +309,11 @@ def main():
             indef = arch_result["indefinite"]
             corr_str = f"{corr:.3f}" if corr is not None else "N/A"
             sym_str = f"{sym:.4f}" if sym is not None else "N/A"
-            logger.info(f"{arch_name:<15} {ds_name:<10} {corr_str:>10} {sym_str:>10} {'Yes' if indef else 'No':>8}")
+            indef_str = "Yes" if indef else "No"
+            logger.info(
+                f"{arch_name:<15} {ds_name:<10} {corr_str:>10}"
+                f" {sym_str:>10} {indef_str:>8}"
+            )
 
     # Save
     output_path = output_dir / "jacobian_regime_cross_dataset.json"

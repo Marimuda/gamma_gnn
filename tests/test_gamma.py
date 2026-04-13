@@ -5,9 +5,7 @@ properties of the 2D grid Laplacian with 2x2 block coarsening.
 """
 
 import numpy as np
-import pytest
 import torch
-
 from gamma_gnn.analysis.gamma import GammaResult, compute_gamma, compute_gamma_batch
 
 

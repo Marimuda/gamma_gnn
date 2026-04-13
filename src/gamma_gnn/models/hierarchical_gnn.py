@@ -83,7 +83,9 @@ class HierarchicalGNN(AnalyzableGNN):
         self.dropout = dropout
         self.max_nodes = max_nodes
         self._is_dense_pooling = pooling_type in (
-            "diffpool", "mincutpool", "locality_constrained",
+            "diffpool",
+            "mincutpool",
+            "locality_constrained",
         )
 
         # Initial embedding
@@ -123,25 +125,22 @@ class HierarchicalGNN(AnalyzableGNN):
             # Pooling layer
             n_clusters = max(int(current_nodes * pooling_ratio), 1)
             if pooling_type == "diffpool":
-                self.pool_layers.append(
-                    DiffPoolLayer(hidden_channels, hidden_channels, n_clusters)
-                )
+                self.pool_layers.append(DiffPoolLayer(hidden_channels, hidden_channels, n_clusters))
             elif pooling_type == "mincutpool":
                 self.pool_layers.append(
                     MinCutPoolLayer(hidden_channels, hidden_channels, n_clusters)
                 )
             elif pooling_type == "sagpool":
-                self.pool_layers.append(
-                    SAGPoolLayer(hidden_channels, ratio=pooling_ratio)
-                )
+                self.pool_layers.append(SAGPoolLayer(hidden_channels, ratio=pooling_ratio))
             elif pooling_type == "topk":
-                self.pool_layers.append(
-                    TopKPoolLayer(hidden_channels, ratio=pooling_ratio)
-                )
+                self.pool_layers.append(TopKPoolLayer(hidden_channels, ratio=pooling_ratio))
             elif pooling_type == "locality_constrained":
                 self.pool_layers.append(
                     LocalityConstrainedPoolLayer(
-                        hidden_channels, hidden_channels, n_clusters, radius=1,
+                        hidden_channels,
+                        hidden_channels,
+                        n_clusters,
+                        radius=1,
                     )
                 )
             else:

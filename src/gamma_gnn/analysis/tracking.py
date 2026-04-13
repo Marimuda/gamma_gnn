@@ -14,8 +14,8 @@ from dataclasses import dataclass, field
 import torch
 from torch_geometric.data import DataLoader
 
-from gamma_gnn.analysis.gamma import GammaResult, compute_gamma
-from gamma_gnn.analysis.rp_defect import RPDefectResult, compute_rp_defect
+from gamma_gnn.analysis.gamma import compute_gamma
+from gamma_gnn.analysis.rp_defect import compute_rp_defect
 from gamma_gnn.analysis.spectral import compute_commutator_norm
 from gamma_gnn.models.base import AnalyzableGNN
 

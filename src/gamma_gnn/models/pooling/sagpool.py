@@ -87,11 +87,19 @@ class SAGPoolLayer(nn.Module):
         n_fine = x.shape[0]
 
         x_pool, edge_index_pool, edge_attr_pool, batch_pool, perm, score = self.pool(
-            x, edge_index, edge_attr=edge_attr, batch=batch,
+            x,
+            edge_index,
+            edge_attr=edge_attr,
+            batch=batch,
         )
 
         hierarchy = _build_sparse_hierarchy(
-            perm, score, n_fine, edge_index, edge_index_pool, batch,
+            perm,
+            score,
+            n_fine,
+            edge_index,
+            edge_index_pool,
+            batch,
         )
 
         return SparsePoolOutput(
@@ -131,11 +139,19 @@ class TopKPoolLayer(nn.Module):
         n_fine = x.shape[0]
 
         x_pool, edge_index_pool, edge_attr_pool, batch_pool, perm, score = self.pool(
-            x, edge_index, edge_attr=edge_attr, batch=batch,
+            x,
+            edge_index,
+            edge_attr=edge_attr,
+            batch=batch,
         )
 
         hierarchy = _build_sparse_hierarchy(
-            perm, score, n_fine, edge_index, edge_index_pool, batch,
+            perm,
+            score,
+            n_fine,
+            edge_index,
+            edge_index_pool,
+            batch,
         )
 
         return SparsePoolOutput(
@@ -210,9 +226,7 @@ def _build_sparse_hierarchy(
 
     # Coarse Laplacian from coarse edges (remapped to 0..n_coarse_0-1)
     if batch is not None:
-        coarse_edge_mask = (edge_index_coarse[0] < n_coarse_0) & (
-            edge_index_coarse[1] < n_coarse_0
-        )
+        coarse_edge_mask = (edge_index_coarse[0] < n_coarse_0) & (edge_index_coarse[1] < n_coarse_0)
         ei_coarse_0 = edge_index_coarse[:, coarse_edge_mask]
     else:
         ei_coarse_0 = edge_index_coarse

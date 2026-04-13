@@ -29,7 +29,6 @@ import torch
 import torch.nn.functional as F
 from torch import Tensor, nn
 from torch_geometric.nn import DenseSAGEConv, dense_diff_pool
-from torch_geometric.utils import to_dense_adj, to_dense_batch
 
 from gamma_gnn.models.base import HierarchyLevel
 
@@ -153,9 +152,7 @@ class LocalityConstrainedPoolLayer(nn.Module):
         S = F.softmax(s_logits_masked, dim=-1)
 
         # Apply DiffPool with the masked logits
-        x_pool, adj_pool, link_loss, ent_loss = dense_diff_pool(
-            x, adj, s_logits_masked, mask=mask
-        )
+        x_pool, adj_pool, link_loss, ent_loss = dense_diff_pool(x, adj, s_logits_masked, mask=mask)
 
         hierarchy = self._build_hierarchy(S[0], adj[0], adj_pool[0], mask)
 
@@ -212,7 +209,8 @@ class LocalityConstrainedPoolLayer(nn.Module):
                 pad_cols = torch.full(
                     (n_valid, self.n_clusters - n_seeds),
                     fill_value=n_valid + 1,
-                    dtype=dist.dtype, device=device,
+                    dtype=dist.dtype,
+                    device=device,
                 )
                 dist = torch.cat([dist, pad_cols], dim=1)
 
@@ -222,7 +220,10 @@ class LocalityConstrainedPoolLayer(nn.Module):
             # Pad rows to (N, n_clusters) for batching
             if n_valid < N:
                 pad_rows = torch.zeros(
-                    N - n_valid, self.n_clusters, dtype=torch.bool, device=device,
+                    N - n_valid,
+                    self.n_clusters,
+                    dtype=torch.bool,
+                    device=device,
                 )
                 mask_b = torch.cat([mask_b, pad_rows], dim=0)
 

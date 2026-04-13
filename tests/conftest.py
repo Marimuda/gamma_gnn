@@ -104,13 +104,13 @@ def _grid2d_laplacian(N: int) -> sp.csr_matrix:
         for j in range(N):
             idx = i * N + j
             if j + 1 < N:
-                diags[3, idx] = -1      # right neighbor (offset +1)
+                diags[3, idx] = -1  # right neighbor (offset +1)
             if j - 1 >= 0:
-                diags[1, idx] = -1      # left neighbor (offset -1)
+                diags[1, idx] = -1  # left neighbor (offset -1)
             if i + 1 < N:
-                diags[4, idx] = -1      # below neighbor (offset +N)
+                diags[4, idx] = -1  # below neighbor (offset +N)
             if i - 1 >= 0:
-                diags[0, idx] = -1      # above neighbor (offset -N)
+                diags[0, idx] = -1  # above neighbor (offset -N)
 
     L = sp.diags(
         [diags[0, N:], diags[1, 1:], diags[2], diags[3, :-1], diags[4, :-N]],
@@ -156,8 +156,8 @@ def _coarsen_2x2(N: int) -> tuple[sp.csr_matrix, sp.csr_matrix]:
 
                     rows.append(c_idx)
                     cols.append(f_idx)
-                    vals_R.append(0.25)   # average
-                    vals_P.append(1.0)    # copy
+                    vals_R.append(0.25)  # average
+                    vals_P.append(1.0)  # copy
 
     R = sp.csr_matrix((vals_R, (rows, cols)), shape=(n_c, n_f))
     P = sp.csr_matrix((vals_P, (cols, rows)), shape=(n_f, n_c))

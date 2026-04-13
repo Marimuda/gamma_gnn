@@ -95,7 +95,8 @@ def compute_jacobian(
             return out.reshape(-1)
 
         full_jacobian = torch.autograd.functional.jacobian(
-            mp_fn, x_input.reshape(-1),
+            mp_fn,
+            x_input.reshape(-1),
         )  # (n*f_out, n*f_in)
 
     f_out = full_jacobian.shape[0] // n
@@ -126,7 +127,11 @@ def compute_jacobian(
     # Correlation with graph Laplacian
     laplacian_corr = 0.0
     if graph_laplacian is not None:
-        L_np = graph_laplacian.detach().cpu().numpy() if isinstance(graph_laplacian, Tensor) else graph_laplacian
+        L_np = (
+            graph_laplacian.detach().cpu().numpy()
+            if isinstance(graph_laplacian, Tensor)
+            else graph_laplacian
+        )
         # Correlation between off-diagonal entries (structure comparison)
         mask = ~np.eye(n, dtype=bool)
         if mask.sum() > 0:

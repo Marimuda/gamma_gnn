@@ -148,29 +148,27 @@ def cross_level_commutator_analysis(
     same_norms = []
     cross_norms = []
 
-    for l in range(n_levels):
-        if l < len(Ps) and l < len(Rs):
-            L_l = _to_dense(Ls[l])
-            P_l = _to_dense(Ps[l])
-            R_l = _to_dense(Rs[l])
+    for lev in range(n_levels):
+        if lev < len(Ps) and lev < len(Rs):
+            L_lev = _to_dense(Ls[lev])
+            P_lev = _to_dense(Ps[lev])
+            R_lev = _to_dense(Rs[lev])
 
-            # Same-level commutator
-            PR_l = P_l @ R_l
-            comm_same = L_l @ PR_l - PR_l @ L_l
+            PR_lev = P_lev @ R_lev
+            comm_same = L_lev @ PR_lev - PR_lev @ L_lev
             same_norms.append(float(la.norm(comm_same, ord=2)))
 
-    # Cross-level: use level l operator with level m projector (l != m)
-    for l in range(n_levels):
+    # Cross-level: use one level's operator with another level's projector
+    for lev in range(n_levels):
         for m in range(len(Ps)):
-            if l != m:
-                L_l = _to_dense(Ls[l])
+            if lev != m:
+                L_lev = _to_dense(Ls[lev])
                 P_m = _to_dense(Ps[m])
                 R_m = _to_dense(Rs[m])
 
-                # Need compatible dimensions — only works if operators are same size
-                if L_l.shape[0] == P_m.shape[0]:
+                if L_lev.shape[0] == P_m.shape[0]:
                     PR_m = P_m @ R_m
-                    comm_cross = L_l @ PR_m - PR_m @ L_l
+                    comm_cross = L_lev @ PR_m - PR_m @ L_lev
                     cross_norms.append(float(la.norm(comm_cross, ord=2)))
 
     max_same = max(same_norms) if same_norms else 0.0

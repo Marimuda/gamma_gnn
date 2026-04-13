@@ -1,8 +1,6 @@
 """Tests for RP defect measurement."""
 
 import numpy as np
-import pytest
-
 from gamma_gnn.analysis.rp_defect import compute_pr_defect, compute_rp_defect
 
 
